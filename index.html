@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Download Jama Karo App - Plastic Becho, Paisa Kamao!</title>
+  <title>Jama Karo – Official App Download</title>
+  <script src="https://cloudflare.com"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { margin: 0; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); color: #1f2937; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
     .hero { background: #15803d; color: white; width: 100%; padding: 35px 20px 55px; text-align: center; border-bottom-left-radius: 30px; border-bottom-right-radius: 30px; box-shadow: 0 4px 15px rgba(21, 128, 61, 0.25); }
-    .app-icon { width: 90px; height: 90px; background: white; border-radius: 22px; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 46px; box-shadow: 0 6px 15px rgba(0,0,0,0.2); }
+    .app-icon { width: 85px; height: 85px; background: white; border-radius: 22px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 44px; box-shadow: 0 6px 15px rgba(0,0,0,0.2); }
     .hero h1 { margin: 0; font-size: 30px; letter-spacing: 0.5px; }
     .hero p { margin: 8px 0 0; font-size: 15px; opacity: 0.95; }
     .card { background: white; max-width: 440px; width: 92%; margin-top: -30px; padding: 25px 20px; border-radius: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); text-align: center; }
-    .badge { display: inline-block; background: #dcfce7; color: #15803d; font-weight: bold; font-size: 12px; padding: 5px 12px; border-radius: 20px; margin-bottom: 12px; }
+    .badge { display: inline-block; background: #dcfce7; color: #15803d; font-weight: bold; font-size: 12px; padding: 5px 12px; border-radius: 20px; margin-bottom: 10px; }
     .download-btn { display: block; width: 100%; background: #16a34a; color: white; text-decoration: none; padding: 16px; border-radius: 12px; font-size: 18px; font-weight: bold; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35); transition: 0.2s; margin: 15px 0; }
     .download-btn:hover { background: #15803d; transform: translateY(-2px); }
-    .features { text-align: left; margin-top: 20px; border-top: 1px solid #f3f4f6; padding-top: 15px; }
+    .qr-section { background: #f9fafb; border: 1.5px dashed #16a34a; border-radius: 14px; padding: 15px; margin: 18px 0; }
+    #qrcode { display: flex; justify-content: center; margin: 10px auto; }
+    .features { text-align: left; margin-top: 18px; border-top: 1px solid #f3f4f6; padding-top: 15px; }
     .features h3 { font-size: 16px; color: #15803d; margin: 0 0 10px; }
     .feature-item { display: flex; align-items: center; margin-bottom: 10px; font-size: 14px; color: #374151; }
     .feature-item span { font-size: 18px; margin-right: 10px; }
@@ -33,26 +36,33 @@
   </div>
 
   <div class="card">
-    <span class="badge">Official Android App • v1.0</span>
+    <span class="badge">Official Android App • v1.0.0</span>
     <p style="margin: 5px 0; font-size: 15px; color: #4b5563;">
       Apne ghar ya dukaan ka plastic best rate par bechne ke liye abhi <strong>Jama Karo App</strong> download karein.
     </p>
 
-    <!-- NECHE APNA EXPO APK DOWNLOAD LINK DALEIN -->
-    <a href="https://expo.dev/artifacts/eas/Fiy224QYe7fXpt11gQRqk2MfKJfvqd6NCym_asDK4vQ.apk" class="download-btn">
-      ⬇️ Download Android APK
+    <!-- GitHub Release Direct Permanent Download Link -->
+    <a href="https://github.com" class="download-btn">
+      ⬇️ Download Jama Karo APK
     </a>
+
+    <!-- Automatic Live QR Code -->
+    <div class="qr-section">
+      <div style="font-size: 14px; font-weight: bold; color: #15803d;">📱 Phone Se Scan Karke Download Karein</div>
+      <div id="qrcode"></div>
+      <div style="font-size: 12px; color: #6b7280;">Camera ya Google Lens se scan karein</div>
+    </div>
 
     <div class="features">
       <h3>✨ App Ki Khas Baatein:</h3>
       <div class="feature-item"><span>📊</span> Roz ke naye plastic rates (₹/kg) dekhein</div>
-      <div class="feature-item"><span>📍</span> Ek click mein Live GPS Pickup book karein</div>
+      <div class="feature-item"><span>📸</span> Plastic ki photo aur Live GPS se pickup book karein</div>
       <div class="feature-item"><span>💸</span> Turant Cash ya Online UPI payment payein</div>
     </div>
 
     <div class="steps">
       <strong>📲 Install Kaise Karein?</strong>
-      1. Upar "Download Android APK" button par click karein.<br/>
+      1. Upar "Download Jama Karo APK" button par click karein.<br/>
       2. File download hone ke baad open karein aur <b>Install</b> dabayein.<br/>
       3. Agar Play Protect warning aaye toh <b>"Install Anyway"</b> par click karein.
     </div>
@@ -62,6 +72,17 @@
     Need Help? WhatsApp: <strong>+91 9511926356</strong><br/>
     © 2026 Jama Karo Recycling
   </footer>
+
+  <script>
+    new QRCode(document.getElementById("qrcode"), {
+      text: "https://github.io",
+      width: 160,
+      height: 160,
+      colorDark : "#15803d",
+      colorLight : "#ffffff",
+      correctLevel : QRCode.CorrectLevel.H
+    });
+  </script>
 
 </body>
 </html>

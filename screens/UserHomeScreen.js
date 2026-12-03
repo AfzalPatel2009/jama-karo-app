@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Alert, Linking } from 'react-native';
 import * as Location from 'expo-location';
-import { collection, addDoc } from 'firebase/firestore';
 import { db } from '../firebaseConfig';
 
 export default function UserHomeScreen({ user, rates, onLogout }) {
@@ -93,7 +92,7 @@ export default function UserHomeScreen({ user, rates, onLogout }) {
     };
 
     try {
-      await addDoc(collection(db, "pickups"), orderData);
+      await db.addDoc("pickups", orderData);
 
       const message =
         `♻️ *NAYA PLASTIC PICKUP - JAMA KARO* ♻️\n\n` +

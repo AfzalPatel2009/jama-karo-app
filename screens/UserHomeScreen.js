@@ -141,6 +141,9 @@ export default function UserHomeScreen({ user, rates, onLogout }) {
 
     try {
       await db.addDoc("pickups", orderData);
+      } catch (dbErr) {
+      console.log("DB save skipped:", dbErr.message);
+    }
 
       const message =
         `♻️ *NAYA PLASTIC PICKUP - JAMA KARO* ♻️\n\n` +

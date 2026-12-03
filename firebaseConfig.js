@@ -1,6 +1,5 @@
-// 100% Crash-Free Firebase Firestore REST Connection + 1-Device Admin Lock
-const PROJECT_ID = "jama-karo"; // <-- Apni Project ID zaroor rakhein
-const BASE_URL = `https://googleapis.com{jama-karo}/databases/(default)/documents`;
+const PROJECT_ID = "jama-karo";
+const BASE_URL = `https://googleapis.com{PROJECT_ID}/databases/(default)/documents`;
 
 export const db = {
   async getRates() {
@@ -91,7 +90,6 @@ export const db = {
     if (!res.ok) throw new Error("Update fail ho gaya");
   },
 
-  // 1-Device Admin Lock Check & Register
   async verifyAdminDevice(localDeviceToken) {
     try {
       const res = await fetch(`${BASE_URL}/settings/admin_lock`);
@@ -99,10 +97,9 @@ export const db = {
         const data = await res.json();
         const lockedToken = data.fields?.deviceToken?.stringValue;
         if (lockedToken && lockedToken !== localDeviceToken) {
-          return false; // Kisi aur phone par locked hai!
+          return false;
         }
       }
-      // Pehli baar hai toh is phone ko permanent lock karein
       await fetch(`${BASE_URL}/settings/admin_lock`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },

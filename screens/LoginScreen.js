@@ -1,13 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { db } from '../firebaseConfig';
 
 export default function LoginScreen({ onLogin }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [role, setRole] = useState('user');
+  const [staffMode, setStaffMode] = useState(false);
+  const [staffType, setStaffType] = useState('agent'); // 'agent' or 'admin'
   const [secretCode, setSecretCode] = useState('');
+  const [checking, setChecking] = useState(false);
 
-  const handleLogin = () => {
+  // Is phone ka unique session/device token
+  const deviceTokenRef = useRef(`DEV_${Platform.OS}_${Math.random().toString(36).substring(2, 12)}`);
+
+  const handleCustomerLogin = () => {
     const cleanName = name.trim();
     const cleanPhone = phone.replace(/[^0-9]/g, '');
 
@@ -19,16 +25,52 @@ export default function LoginScreen({ onLogin }) {
       Alert.alert("Galat Number", "Kripya 10-digit ka sahi mobile number dalein.");
       return;
     }
-    if (role === 'admin' && secretCode !== 'admin123') {
-      Alert.alert("Access Denied", "Galat Admin Password!");
-      return;
-    }
-    if (role === 'agent' && secretCode !== 'agent123') {
-      Alert.alert("Access Denied", "Galat Pickup Agent Code!");
+    onLogin({ name: cleanName, phone: cleanPhone, role: 'user' });
+  };
+
+  const handleStaffLogin = async () => {
+    const cleanName = name.trim() || 'Staff';
+    const cleanPhone = phone.replace(/[^0-9]/g, '');
+
+    if (cleanPhone.length !== 10) {
+      Alert.alert("Galat Number", "Apna 10-digit mobile number dalein.");
       return;
     }
 
-    onLogin({ name: cleanName, phone: cleanPhone, role });
+    if (staffType === 'agent') {
+      if (secretCode !== 'agent123') {
+        Alert.alert("Access Denied", "Galat Pickup Partner Code!");
+        return;
+      }
+      onLogin({ name: cleanName, phone: cleanPhone, role: 'agent' });
+      return;
+    }
+
+    // ADMIN 1-DEVICE + OWNER NUMBER SECURITY CHECK
+    if (staffType === 'admin') {
+      if (cleanPhone !== '9511926356') {
+        Alert.alert("Unauthorized", "Admin Panel sirf Owner ke registered number par khul sakta hai!");
+        return;
+      }
+      if (secretCode !== 'admin123') {
+        Alert.alert("Access Denied", "Galat Admin Password!");
+        return;
+      }
+
+      setChecking(true);
+      const isAllowed = await db.verifyAdminDevice(deviceTokenRef.current);
+      setChecking(false);
+
+      if (!isAllowed) {
+        Alert.alert(
+          "Device Locked 🔒",
+          "Admin Panel pehle hi Owner ke primary phone par register ho chuka hai. Dusre device par access band hai."
+        );
+        return;
+      }
+
+      onLogin({ name: cleanName, phone: cleanPhone, role: 'admin' });
+    }
   };
 
   return (
@@ -36,67 +78,81 @@ export default function LoginScreen({ onLogin }) {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={styles.container}
     >
-      <Text style={styles.logo}>♻️ JAMA KARO</Text>
-      <Text style={styles.subtitle}>Plastic Becho, Paisa Kamao!</Text>
+      <View style={styles.card}>
+        <Text style={styles.logo}>♻️ JAMA KARO</Text>
+        <Text style={styles.subtitle}>
+          {staffMode ? 'Partner & Admin Portal' : 'Ghar Baithe Plastic Bechein, Paisa Kamao!'}
+        </Text>
 
-      <View style={styles.roleContainer}>
-        {[
-          { key: 'user', label: 'Customer' },
-          { key: 'agent', label: 'Pickup Boy' },
-          { key: 'admin', label: 'Admin' }
-        ].map((r) => (
-          <TouchableOpacity
-            key={r.key}
-            style={[styles.roleBtn, role === r.key && styles.roleBtnActive]}
-            onPress={() => {
-              setRole(r.key);
-              setSecretCode('');
-            }}
-          >
-            <Text style={[styles.roleText, role === r.key && styles.roleTextActive]}>
-              {r.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
+        {staffMode && (
+          <View style={styles.roleContainer}>
+            <TouchableOpacity
+              style={[styles.roleBtn, staffType === 'agent' && styles.roleBtnActive]}
+              onPress={() => { setStaffType('agent'); setSecretCode(''); }}
+            >
+              <Text style={[styles.roleText, staffType === 'agent' && styles.roleTextActive]}>
+                🚚 Pickup Partner
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.roleBtn, staffType === 'admin' && styles.roleBtnActive]}
+              onPress={() => { setStaffType('admin'); setSecretCode(''); }}
+            >
+              <Text style={[styles.roleText, staffType === 'admin' && styles.roleTextActive]}>
+                👑 Owner Admin
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        <TextInput
+          style={styles.input}
+          placeholder="Aapka Pura Naam"
+          value={name}
+          onChangeText={setName}
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Mobile Number (10 digits)"
+          keyboardType="phone-pad"
+          maxLength={10}
+          value={phone}
+          onChangeText={setPhone}
+        />
+
+        {staffMode && (
+          <TextInput
+            style={styles.input}
+            placeholder={staffType === 'admin' ? "Admin Secret Password" : "Pickup Partner Code"}
+            secureTextEntry
+            value={secretCode}
+            onChangeText={setSecretCode}
+          />
+        )}
+
+        <TouchableOpacity
+          style={styles.loginBtn}
+          onPress={staffMode ? handleStaffLogin : handleCustomerLogin}
+          disabled={checking}
+        >
+          <Text style={styles.loginBtnText}>
+            {checking ? 'Device Verify Ho Raha Hai...' : 'Continue →'}
+          </Text>
+        </TouchableOpacity>
       </View>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Aapka Pura Naam"
-        value={name}
-        onChangeText={setName}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Mobile Number (10 digits)"
-        keyboardType="phone-pad"
-        maxLength={10}
-        value={phone}
-        onChangeText={setPhone}
-      />
-
-      {role === 'admin' && (
-        <TextInput
-          style={styles.input}
-          placeholder="Admin Password (admin123)"
-          secureTextEntry
-          value={secretCode}
-          onChangeText={setSecretCode}
-        />
-      )}
-
-      {role === 'agent' && (
-        <TextInput
-          style={styles.input}
-          placeholder="Agent Code (agent123)"
-          secureTextEntry
-          value={secretCode}
-          onChangeText={setSecretCode}
-        />
-      )}
-
-      <TouchableOpacity style={styles.loginBtn} onPress={handleLogin}>
-        <Text style={styles.loginBtnText}>Aage Badhein →</Text>
+      {/* Bottom Discrete Switch (Like Flipkart Seller/Partner Link) */}
+      <TouchableOpacity
+        style={styles.staffSwitch}
+        onPress={() => {
+          setStaffMode(!staffMode);
+          setSecretCode('');
+        }}
+      >
+        <Text style={styles.staffSwitchText}>
+          {staffMode ? '← Customer Login par Wapas Jayein' : 'Delivery Partner / Staff Login'}
+        </Text>
       </TouchableOpacity>
     </KeyboardAvoidingView>
   );
@@ -104,14 +160,17 @@ export default function LoginScreen({ onLogin }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'center', padding: 20, backgroundColor: '#f0fdf4' },
-  logo: { fontSize: 32, fontWeight: 'bold', color: '#15803d', textAlign: 'center' },
-  subtitle: { fontSize: 16, color: '#4b5563', textAlign: 'center', marginBottom: 30 },
-  roleContainer: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
-  roleBtn: { flex: 1, padding: 12, borderWidth: 1, borderColor: '#15803d', borderRadius: 8, marginHorizontal: 4, alignItems: 'center' },
+  card: { backgroundColor: '#fff', padding: 22, borderRadius: 16, elevation: 3 },
+  logo: { fontSize: 30, fontWeight: 'bold', color: '#15803d', textAlign: 'center' },
+  subtitle: { fontSize: 14, color: '#4b5563', textAlign: 'center', marginTop: 4, marginBottom: 24 },
+  roleContainer: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 15 },
+  roleBtn: { flex: 1, padding: 10, borderWidth: 1, borderColor: '#15803d', borderRadius: 8, marginHorizontal: 4, alignItems: 'center' },
   roleBtnActive: { backgroundColor: '#15803d' },
   roleText: { color: '#15803d', fontWeight: 'bold', fontSize: 13 },
   roleTextActive: { color: '#fff', fontWeight: 'bold', fontSize: 13 },
-  input: { backgroundColor: '#fff', padding: 14, borderRadius: 8, marginBottom: 15, borderWidth: 1, borderColor: '#d1d5db' },
-  loginBtn: { backgroundColor: '#16a34a', padding: 16, borderRadius: 8, alignItems: 'center', marginTop: 10 },
-  loginBtnText: { color: '#fff', fontSize: 18, fontWeight: 'bold' }
+  input: { backgroundColor: '#f9fafb', padding: 14, borderRadius: 8, marginBottom: 14, borderWidth: 1, borderColor: '#d1d5db', fontSize: 15 },
+  loginBtn: { backgroundColor: '#16a34a', padding: 15, borderRadius: 8, alignItems: 'center', marginTop: 5 },
+  loginBtnText: { color: '#fff', fontSize: 17, fontWeight: 'bold' },
+  staffSwitch: { marginTop: 25, alignItems: 'center' },
+  staffSwitchText: { color: '#6b7280', fontSize: 13, textDecorationLine: 'underline' }
 });

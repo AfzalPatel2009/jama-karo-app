@@ -30,7 +30,7 @@ export default function UserHomeScreen({ user, rates, onLogout }) {
         return;
       }
       let location = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.High
+        accuracy: Location.Accuracy.Balanced
       });
       const mapUrl = `https://google.com{location.coords.latitude},${location.coords.longitude}`;
       setGpsLink(mapUrl);
@@ -42,21 +42,15 @@ export default function UserHomeScreen({ user, rates, onLogout }) {
     }
   };
 
-  const openWhatsApp = async (message) => {
+  const openWhatsAppDirect = async (message) => {
     const adminWhatsApp = "919511926356";
     const encodedMsg = encodeURIComponent(message);
-    const appUrl = `whatsapp://send?phone=${adminWhatsApp}&text=${encodedMsg}`;
-    const webUrl = `https://wa.me{adminWhatsApp}?text=${encodedMsg}`;
+    const waUrl = `https://wa.me{adminWhatsApp}?text=${encodedMsg}`;
 
     try {
-      const supported = await Linking.canOpenURL(appUrl);
-      if (supported) {
-        await Linking.openURL(appUrl);
-      } else {
-        await Linking.openURL(webUrl);
-      }
+      await Linking.openURL(waUrl);
     } catch (err) {
-      await Linking.openURL(webUrl);
+      Alert.alert("WhatsApp Error", "WhatsApp open nahi ho paya. Kripya check karein ki WhatsApp install hai.");
     }
   };
 
@@ -109,11 +103,8 @@ export default function UserHomeScreen({ user, rates, onLogout }) {
       setAddress('');
       setGpsLink('');
 
-      Alert.alert(
-        "Pickup Booked! 🎉",
-        "Ab WhatsApp khulega—bas 'Send' button daba dein taaki aapka order confirm ho jaye.",
-        [{ text: "WhatsApp Bhejein", onPress: () => openWhatsApp(message) }]
-      );
+      // Seedha WhatsApp kholein bina kisi rukawat ke
+      await openWhatsAppDirect(message);
     } catch (error) {
       Alert.alert("Error", "Order save nahi ho paya. Internet check karein: " + error.message);
     } finally {
@@ -267,43 +258,43 @@ const styles = StyleSheet.create({
   ratePrice: { fontSize: 15, fontWeight: 'bold', color: '#16a34a' },
   label: { fontSize: 14, fontWeight: 'bold', color: '#374151', marginTop: 12, marginBottom: 6 },
   dropdownHeader: {
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  borderWidth: 1.5,
-  borderColor: '#16a34a',
-  borderRadius: 8,
-  padding: 14,
-  backgroundColor: '#f0fdf4'
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: '#16a34a',
+    borderRadius: 8,
+    padding: 14,
+    backgroundColor: '#f0fdf4'
   },
   dropdownSelectedText: { fontSize: 15, fontWeight: 'bold', color: '#15803d' },
   dropdownArrow: { fontSize: 14, color: '#15803d', fontWeight: 'bold' },
   dropdownList: {
-  borderWidth: 1,
-  borderColor: '#d1d5db',
-  borderRadius: 8,
-  marginTop: 4,
-  backgroundColor: '#fff',
-  overflow: 'hidden'
+    borderWidth: 1,
+    borderColor: '#d1d5db',
+    borderRadius: 8,
+    marginTop: 4,
+    backgroundColor: '#fff',
+    overflow: 'hidden'
   },
   dropdownItem: {
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  padding: 13,
-  borderBottomWidth: 0.5,
-  borderColor: '#e5e7eb'
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: 13,
+    borderBottomWidth: 0.5,
+    borderColor: '#e5e7eb'
   },
   dropdownItemActive: { backgroundColor: '#16a34a' },
   dropdownItemText: { fontSize: 15, color: '#374151' },
   dropdownItemPrice: { fontSize: 15, fontWeight: 'bold', color: '#16a34a' },
   dropdownItemTextActive: { color: '#fff', fontWeight: 'bold' },
   estimateBox: {
-  backgroundColor: '#fef9c3',
-  padding: 10,
-  borderRadius: 8,
-  marginTop: 8,
-  borderWidth: 1,
-  borderColor: '#fde047'
+    backgroundColor: '#fef9c3',
+    padding: 10,
+    borderRadius: 8,
+    marginTop: 8,
+    borderWidth: 1,
+    borderColor: '#fde047'
   },
   estimateText: { fontSize: 14, color: '#854d0e' },
   estimateAmount: { fontSize: 16, fontWeight: 'bold', color: '#15803d' },
@@ -317,4 +308,4 @@ const styles = StyleSheet.create({
   payTextActive: { color: '#fff', fontWeight: 'bold' },
   submitBtn: { backgroundColor: '#15803d', padding: 16, borderRadius: 8, alignItems: 'center', marginTop: 15 },
   submitBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' }
-  });
+});

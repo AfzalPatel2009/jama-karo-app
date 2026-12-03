@@ -114,3 +114,4 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, padding: 10, marginTop: 10, backgroundColor: '#f9fafb' },
   doneBtn: { backgroundColor: '#15803d', padding: 12, borderRadius: 8, alignItems: 'center', marginTop: 10 },
   doneBtnText: { color: '#fff', fontWeight: 'bold' }
+  });

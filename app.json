@@ -10,7 +10,7 @@
     "newArchEnabled": false,
     "android": {
       "package": "com.jamakaro.app",
-      "versionCode": 1,
+      "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#15803d"
@@ -18,11 +18,17 @@
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION"
-      ]
+      ],
+      "queries": {
+        "package": [
+          "com.whatsapp",
+          "com.whatsapp.w4b"
+        ]
+      }
     },
     "extra": {
       "eas": {
-        "projectId": "8b3363f6-4fc1-43a3-b4e4-c1779a31522c"
+        "projectId": "jama-karo"
       }
     }
   }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Alert, Linking } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Alert, Linking, Image } from 'react-native';
 import * as Location from 'expo-location';
+import * as ImagePicker from 'expo-image-picker';
 import { db } from '../firebaseConfig';
 
 export default function UserHomeScreen({ user, rates, onLogout }) {
@@ -13,12 +14,63 @@ export default function UserHomeScreen({ user, rates, onLogout }) {
   const [paymentMode, setPaymentMode] = useState('UPI');
   const [upiId, setUpiId] = useState('');
   const [gpsLink, setGpsLink] = useState('');
+  const [photoUri, setPhotoUri] = useState(null);
+  const [photoBase64, setPhotoBase64] = useState('');
   const [loadingLoc, setLoadingLoc] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const currentRate = rates[plasticType] || 0;
   const numericWeight = parseFloat(weight) || 0;
   const liveEstimate = Math.round(numericWeight * currentRate);
+
+  // Camera ya Gallery se Plastic ki Photo lena
+  const pickPlasticPhoto = () => {
+    Alert.alert(
+      "Plastic Waste Photo 📸",
+      "Photo kaise upload karna chahte hain?",
+      [
+        {
+          text: "📷 Camera se Khinchein",
+          onPress: async () => {
+            const { status } = await ImagePicker.requestCameraPermissionsAsync();
+            if (status !== 'granted') {
+              Alert.alert("Permission Denied", "Camera permission allow karein.");
+              return;
+            }
+            const result = await ImagePicker.launchCameraAsync({
+              quality: 0.3,
+              base64: true,
+              allowsEditing: true
+            });
+            if (!result.canceled && result.assets[0]) {
+              setPhotoUri(result.assets[0].uri);
+              setPhotoBase64(result.assets[0].base64 || '');
+            }
+          }
+        },
+        {
+          text: "🖼️ Gallery se Chunein",
+          onPress: async () => {
+            const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+            if (status !== 'granted') {
+              Alert.alert("Permission Denied", "Gallery permission allow karein.");
+              return;
+            }
+            const result = await ImagePicker.launchImageLibraryAsync({
+              quality: 0.3,
+              base64: true,
+              allowsEditing: true
+            });
+            if (!result.canceled && result.assets[0]) {
+              setPhotoUri(result.assets[0].uri);
+              setPhotoBase64(result.assets[0].base64 || '');
+            }
+          }
+        },
+        { text: "Cancel", style: "cancel" }
+      ]
+    );
+  };
 
   const getLiveLocation = async () => {
     try {
@@ -81,6 +133,8 @@ export default function UserHomeScreen({ user, rates, onLogout }) {
       gpsLink: gpsLink || 'Not Provided',
       paymentMode,
       upiId: paymentMode === 'UPI' ? upiId.trim() : 'Cash on Pickup',
+      hasPhoto: photoBase64 ? 'Yes' : 'No',
+      photoData: photoBase64 ? `data:image/jpeg;base64,${photoBase64}` : '',
       status: 'Pending',
       createdAt: new Date().toISOString()
     };
@@ -97,14 +151,25 @@ export default function UserHomeScreen({ user, rates, onLogout }) {
         `💰 *Est. Amount:* ₹${liveEstimate}\n` +
         `💳 *Payment:* ${paymentMode} ${paymentMode === 'UPI' ? `(${upiId.trim()})` : ''}\n` +
         `🏠 *Address:* ${address.trim()}\n` +
-        `📍 *Live GPS Location:* ${gpsLink || 'GPS capture nahi hua'}`;
+        `📍 *Live GPS Location:* ${gpsLink || 'GPS capture nahi hua'}\n` +
+        `📸 *Plastic Photo:* ${photoBase64 ? 'App mein upload ki hai (Main WhatsApp par bhi bhej raha hoon)' : 'Not attached'}`;
 
+      const hadPhoto = !!photoBase64;
       setWeight('');
       setAddress('');
       setGpsLink('');
+      setPhotoUri(null);
+      setPhotoBase64('');
 
-      // Seedha WhatsApp kholein bina kisi rukawat ke
-      await openWhatsAppDirect(message);
+      if (hadPhoto) {
+        Alert.alert(
+          "Pickup Booked! 🎉",
+          "Ab WhatsApp khulega—message bhejne ke baad WhatsApp ke 📎 (Camera/Gallery) button se plastic ki photo bhi send kar dein!",
+          [{ text: "WhatsApp Kholen →", onPress: () => openWhatsAppDirect(message) }]
+        );
+      } else {
+        await openWhatsAppDirect(message);
+      }
     } catch (error) {
       Alert.alert("Error", "Order save nahi ho paya. Internet check karein: " + error.message);
     } finally {
@@ -190,6 +255,23 @@ export default function UserHomeScreen({ user, rates, onLogout }) {
               💰 Andaazan Kamai ({numericWeight} kg × ₹{currentRate}):{' '}
               <Text style={styles.estimateAmount}>₹{liveEstimate}</Text>
             </Text>
+          </View>
+        )}
+
+        {/* Plastic Photo Upload Section */}
+        <Text style={styles.label}>Plastic Waste ki Photo (Optional):</Text>
+        <TouchableOpacity style={styles.photoBtn} onPress={pickPlasticPhoto}>
+          <Text style={styles.photoBtnText}>
+            {photoUri ? '🔄 Photo Badlein' : '📸 Plastic ki Photo Khinchein / Upload Karein'}
+          </Text>
+        </TouchableOpacity>
+
+        {photoUri && (
+          <View style={styles.previewBox}>
+            <Image source={{ uri: photoUri }} style={styles.previewImg} />
+            <TouchableOpacity onPress={() => { setPhotoUri(null); setPhotoBase64(''); }}>
+              <Text style={styles.removePhoto}>❌ Photo Hatayein</Text>
+            </TouchableOpacity>
           </View>
         )}
 
@@ -298,6 +380,16 @@ const styles = StyleSheet.create({
   },
   estimateText: { fontSize: 14, color: '#854d0e' },
   estimateAmount: { fontSize: 16, fontWeight: 'bold', color: '#15803d' },
+  photoBtn: {
+    backgroundColor: '#0f766e',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center'
+  },
+  photoBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 14 },
+  previewBox: { alignItems: 'center', marginTop: 10, backgroundColor: '#f9fafb', padding: 10, borderRadius: 8, borderWidth: 1, borderColor: '#e5e7eb' },
+  previewImg: { width: 160, height: 160, borderRadius: 8 },
+  removePhoto: { color: '#dc2626', fontWeight: 'bold', marginTop: 6, fontSize: 13 },
   input: { borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, padding: 12, backgroundColor: '#f9fafb' },
   gpsBtn: { backgroundColor: '#2563eb', padding: 12, borderRadius: 8, alignItems: 'center', marginTop: 12 },
   gpsBtnText: { color: '#fff', fontWeight: 'bold' },

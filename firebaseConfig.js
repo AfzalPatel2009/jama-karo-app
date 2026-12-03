@@ -1,9 +1,8 @@
-// 100% Crash-Free Firebase Firestore REST Connection
-const PROJECT_ID = "jama-karo";
+// 100% Crash-Free Firebase Firestore REST Connection + 1-Device Admin Lock
+const PROJECT_ID = "YOUR_PROJECT_ID"; // <-- Apni Project ID zaroor rakhein
 const BASE_URL = `https://googleapis.com{PROJECT_ID}/databases/(default)/documents`;
 
 export const db = {
-  // Rates padhne ke liye
   async getRates() {
     try {
       const res = await fetch(`${BASE_URL}/settings/rates`);
@@ -20,7 +19,6 @@ export const db = {
     }
   },
 
-  // Rates save karne ke liye (Admin)
   async saveRates(ratesObj) {
     const fields = {};
     for (const [key, val] of Object.entries(ratesObj)) {
@@ -34,7 +32,6 @@ export const db = {
     if (!res.ok) throw new Error("Rates save nahi ho paye");
   },
 
-  // Naya order ya sale add karne ke liye
   async addDoc(collectionName, dataObj) {
     const fields = {};
     for (const [key, val] of Object.entries(dataObj)) {
@@ -52,7 +49,6 @@ export const db = {
     if (!res.ok) throw new Error("Data save nahi ho paya");
   },
 
-  // Saare documents padhne ke liye
   async getDocs(collectionName) {
     try {
       const res = await fetch(`${BASE_URL}/${collectionName}`);
@@ -76,7 +72,6 @@ export const db = {
     }
   },
 
-  // Pickup update karne ke liye (Agent)
   async updateDoc(collectionName, docId, updateObj) {
     const fields = {};
     const maskParams = [];
@@ -94,5 +89,30 @@ export const db = {
       body: JSON.stringify({ fields })
     });
     if (!res.ok) throw new Error("Update fail ho gaya");
+  },
+
+  // 1-Device Admin Lock Check & Register
+  async verifyAdminDevice(localDeviceToken) {
+    try {
+      const res = await fetch(`${BASE_URL}/settings/admin_lock`);
+      if (res.ok) {
+        const data = await res.json();
+        const lockedToken = data.fields?.deviceToken?.stringValue;
+        if (lockedToken && lockedToken !== localDeviceToken) {
+          return false; // Kisi aur phone par locked hai!
+        }
+      }
+      // Pehli baar hai toh is phone ko permanent lock karein
+      await fetch(`${BASE_URL}/settings/admin_lock`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fields: { deviceToken: { stringValue: localDeviceToken } }
+        })
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 };

@@ -17,13 +17,8 @@
       },
       "permissions": [
         "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION"
-              "permissions": [
-        "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
         "CAMERA"
-      ],
-
       ],
       "queries": {
         "package": [
@@ -34,7 +29,7 @@
     },
     "extra": {
       "eas": {
-        "projectId": "jama-karo"
+        "projectId": "8b3363f6-4fc1-43a3-b4e4-c1779a31522c"
       }
     }
   }

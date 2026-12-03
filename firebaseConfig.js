@@ -1,6 +1,6 @@
 // 100% Crash-Free Firebase Firestore REST Connection + 1-Device Admin Lock
-const PROJECT_ID = "YOUR_PROJECT_ID"; // <-- Apni Project ID zaroor rakhein
-const BASE_URL = `https://googleapis.com{PROJECT_ID}/databases/(default)/documents`;
+const PROJECT_ID = "jama-karo"; // <-- Apni Project ID zaroor rakhein
+const BASE_URL = `https://googleapis.com{jama-karo}/databases/(default)/documents`;
 
 export const db = {
   async getRates() {

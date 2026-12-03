@@ -96,12 +96,13 @@ export default function UserHomeScreen({ user, rates, onLogout }) {
   const openWhatsAppDirect = async (message) => {
     const adminWhatsApp = "919511926356";
     const encodedMsg = encodeURIComponent(message);
-    const waUrl = `https://wa.me{adminWhatsApp}?text=${encodedMsg}`;
+    const nativeWhatsAppUrl = `whatsapp://send?phone=${adminWhatsApp}&text=${encodedMsg}`;
+    const webFallbackUrl = `https://wa.me{adminWhatsApp}?text=${encodedMsg}`;
 
     try {
-      await Linking.openURL(waUrl);
+      await Linking.openURL(nativeWhatsAppUrl);
     } catch (err) {
-      Alert.alert("WhatsApp Error", "WhatsApp open nahi ho paya. Kripya check karein ki WhatsApp install hai.");
+      await Linking.openURL(webFallbackUrl);
     }
   };
 

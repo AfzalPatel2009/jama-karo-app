@@ -2,6 +2,7 @@
   "expo": {
     "name": "Jama Karo",
     "slug": "jama-karo-app",
+    "owner": "afzal_fire901",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -22,6 +23,11 @@
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION"
       ]
+    },
+    "extra": {
+      "eas": {
+        "projectId": "8b3363f6-4fc1-43a3-b4e4-c1779a31522c"
+      }
     }
   }
 }

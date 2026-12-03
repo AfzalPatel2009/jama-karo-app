@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Alert } from 'react-native';
-import { collection, onSnapshot, doc, setDoc, addDoc } from 'firebase/firestore';
 import { db } from '../firebaseConfig';
 
-export default function AdminScreen({ rates, onLogout }) {
+export default function AdminScreen({ rates, onRatesUpdated, onLogout }) {
   const [newRates, setNewRates] = useState(rates);
   const [completedOrders, setCompletedOrders] = useState([]);
   const [b2bSales, setB2bSales] = useState([]);
@@ -16,24 +15,22 @@ export default function AdminScreen({ rates, onLogout }) {
     setNewRates(rates);
   }, [rates]);
 
+  const loadData = async () => {
+    const allPickups = await db.getDocs("pickups");
+    setCompletedOrders(allPickups.filter(item => item.status === 'Completed'));
+    const allSales = await db.getDocs("b2b_sales");
+    setB2bSales(allSales);
+  };
+
   useEffect(() => {
-    const unsubPickups = onSnapshot(collection(db, "pickups"), (snap) => {
-      const done = snap.docs.map(d => d.data()).filter(item => item.status === 'Completed');
-      setCompletedOrders(done);
-    });
-    const unsubSales = onSnapshot(collection(db, "b2b_sales"), (snap) => {
-      setB2bSales(snap.docs.map(d => d.data()));
-    });
-    return () => {
-      unsubPickups();
-      unsubSales();
-    };
+    loadData();
   }, []);
 
   const updateRates = async () => {
     try {
-      await setDoc(doc(db, "settings", "rates"), newRates);
-      Alert.alert("Rates Updated ✅", "Aaj ke naye plastic rates sabhi users ko dikhne lage hain!");
+      await db.saveRates(newRates);
+      if (onRatesUpdated) onRatesUpdated();
+      Alert.alert("Rates Updated ✅", "Aaj ke naye plastic rates save ho gaye hain!");
     } catch (e) {
       Alert.alert("Error", e.message);
     }
@@ -47,7 +44,7 @@ export default function AdminScreen({ rates, onLogout }) {
       return;
     }
     try {
-      await addDoc(collection(db, "b2b_sales"), {
+      await db.addDoc("b2b_sales", {
         companyName: companyName.trim(),
         soldWeight: w,
         soldAmount: amt,
@@ -56,6 +53,7 @@ export default function AdminScreen({ rates, onLogout }) {
       setCompanyName('');
       setSoldWeight('');
       setSoldAmount('');
+      loadData();
       Alert.alert("Saved! ✅", "Recycling company ki sale record ho gayi!");
     } catch (e) {
       Alert.alert("Error", e.message);

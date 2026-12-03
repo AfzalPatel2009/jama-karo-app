@@ -1,19 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Alert, Linking } from 'react-native';
-import { collection, query, where, onSnapshot, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebaseConfig';
 
 export default function AgentScreen({ user, rates, onLogout }) {
   const [pickups, setPickups] = useState([]);
   const [actualWeights, setActualWeights] = useState({});
 
+  const fetchPickups = async () => {
+    const all = await db.getDocs("pickups");
+    setPickups(all.filter(item => item.status === "Pending"));
+  };
+
   useEffect(() => {
-    const q = query(collection(db, "pickups"), where("status", "==", "Pending"));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const list = snapshot.docs.map(d => ({ id: doc.id, ...d.data() }));
-      setPickups(list);
-    });
-    return () => unsubscribe();
+    fetchPickups();
   }, []);
 
   const openMap = (url) => {
@@ -30,22 +29,19 @@ export default function AgentScreen({ user, rates, onLogout }) {
       Alert.alert("Galat Wazan", "Kripya sahi wazan dalein.");
       return;
     }
-
     const rate = rates[item.plasticType] || 15;
     const finalAmount = Math.round(rawWeight * rate);
 
     try {
-      await updateDoc(doc(db, "pickups", item.id), {
+      await db.updateDoc("pickups", item.id, {
         status: 'Completed',
         finalWeight: rawWeight,
         finalAmount,
         completedBy: user.name,
         completedAt: new Date().toISOString()
       });
-      Alert.alert(
-        "Pickup Complete! ✅",
-        `Customer ko ₹${finalAmount} (${item.paymentMode}) dekar pickup close kar diya gaya hai.`
-      );
+      Alert.alert("Pickup Complete! ✅", `Customer ko ₹${finalAmount} (${item.paymentMode}) dekar pickup close kar diya gaya hai.`);
+      fetchPickups();
     } catch (err) {
       Alert.alert("Error", err.message);
     }
@@ -55,6 +51,7 @@ export default function AgentScreen({ user, rates, onLogout }) {
     <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 30 }}>
       <View style={styles.header}>
         <Text style={styles.title}>🚚 Agent: {user.name}</Text>
+        <TouchableOpacity onPress={fetchPickups}><Text style={{ color: '#2563eb', fontWeight: 'bold' }}>🔄 Refresh</Text></TouchableOpacity>
         <TouchableOpacity onPress={onLogout}><Text style={styles.logout}>Logout</Text></TouchableOpacity>
       </View>
 
@@ -99,7 +96,7 @@ export default function AgentScreen({ user, rates, onLogout }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f3f4f6', padding: 15 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 10, marginBottom: 15 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, marginBottom: 15 },
   title: { fontSize: 18, fontWeight: 'bold', color: '#15803d' },
   logout: { color: '#dc2626', fontWeight: 'bold', fontSize: 15 },
   empty: { textAlign: 'center', marginTop: 50, color: '#6b7280', fontSize: 16 },
@@ -114,4 +111,4 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, padding: 10, marginTop: 10, backgroundColor: '#f9fafb' },
   doneBtn: { backgroundColor: '#15803d', padding: 12, borderRadius: 8, alignItems: 'center', marginTop: 10 },
   doneBtnText: { color: '#fff', fontWeight: 'bold' }
-  });
+});

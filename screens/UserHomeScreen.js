@@ -23,7 +23,6 @@ export default function UserHomeScreen({ user, rates, onLogout }) {
   const numericWeight = parseFloat(weight) || 0;
   const liveEstimate = Math.round(numericWeight * currentRate);
 
-  // Camera ya Gallery se Plastic ki Photo lena
   const pickPlasticPhoto = () => {
     Alert.alert(
       "Plastic Waste Photo 📸",
@@ -141,42 +140,38 @@ export default function UserHomeScreen({ user, rates, onLogout }) {
 
     try {
       await db.addDoc("pickups", orderData);
-      } catch (dbErr) {
+    } catch (dbErr) {
       console.log("DB save skipped:", dbErr.message);
     }
 
-      const message =
-        `♻️ *NAYA PLASTIC PICKUP - JAMA KARO* ♻️\n\n` +
-        `👤 *Customer:* ${user.name}\n` +
-        `📞 *Mobile:* ${user.phone}\n` +
-        `🛍️ *Plastic Type:* ${plasticType} (₹${currentRate}/kg)\n` +
-        `⚖️ *Approx Weight:* ${numericWeight} kg\n` +
-        `💰 *Est. Amount:* ₹${liveEstimate}\n` +
-        `💳 *Payment:* ${paymentMode} ${paymentMode === 'UPI' ? `(${upiId.trim()})` : ''}\n` +
-        `🏠 *Address:* ${address.trim()}\n` +
-        `📍 *Live GPS Location:* ${gpsLink || 'GPS capture nahi hua'}\n` +
-        `📸 *Plastic Photo:* ${photoBase64 ? 'App mein upload ki hai (Main WhatsApp par bhi bhej raha hoon)' : 'Not attached'}`;
+    const message =
+      `♻️ *NAYA PLASTIC PICKUP - JAMA KARO* ♻️\n\n` +
+      `👤 *Customer:* ${user.name}\n` +
+      `📞 *Mobile:* ${user.phone}\n` +
+      `🛍️ *Plastic Type:* ${plasticType} (₹${currentRate}/kg)\n` +
+      `⚖️ *Approx Weight:* ${numericWeight} kg\n` +
+      `💰 *Est. Amount:* ₹${liveEstimate}\n` +
+      `💳 *Payment:* ${paymentMode} ${paymentMode === 'UPI' ? `(${upiId.trim()})` : ''}\n` +
+      `🏠 *Address:* ${address.trim()}\n` +
+      `📍 *Live GPS Location:* ${gpsLink || 'GPS capture nahi hua'}\n` +
+      `📸 *Plastic Photo:* ${photoBase64 ? 'App mein upload ki hai (Main WhatsApp par bhi bhej raha hoon)' : 'Not attached'}`;
 
-      const hadPhoto = !!photoBase64;
-      setWeight('');
-      setAddress('');
-      setGpsLink('');
-      setPhotoUri(null);
-      setPhotoBase64('');
+    const hadPhoto = !!photoBase64;
+    setWeight('');
+    setAddress('');
+    setGpsLink('');
+    setPhotoUri(null);
+    setPhotoBase64('');
+    setSubmitting(false);
 
-      if (hadPhoto) {
-        Alert.alert(
-          "Pickup Booked! 🎉",
-          "Ab WhatsApp khulega—message bhejne ke baad WhatsApp ke 📎 (Camera/Gallery) button se plastic ki photo bhi send kar dein!",
-          [{ text: "WhatsApp Kholen →", onPress: () => openWhatsAppDirect(message) }]
-        );
-      } else {
-        await openWhatsAppDirect(message);
-      }
-    } catch (error) {
-      Alert.alert("Error", "Order save nahi ho paya. Internet check karein: " + error.message);
-    } finally {
-      setSubmitting(false);
+    if (hadPhoto) {
+      Alert.alert(
+        "Pickup Booked! 🎉",
+        "Ab WhatsApp khulega—message bhejne ke baad WhatsApp ke 📎 (Camera/Gallery) button se plastic ki photo bhi send kar dein!",
+        [{ text: "WhatsApp Kholen →", onPress: () => openWhatsAppDirect(message) }]
+      );
+    } else {
+      await openWhatsAppDirect(message);
     }
   };
 
@@ -261,7 +256,6 @@ export default function UserHomeScreen({ user, rates, onLogout }) {
           </View>
         )}
 
-        {/* Plastic Photo Upload Section */}
         <Text style={styles.label}>Plastic Waste ki Photo (Optional):</Text>
         <TouchableOpacity style={styles.photoBtn} onPress={pickPlasticPhoto}>
           <Text style={styles.photoBtnText}>

@@ -18,6 +18,9 @@
     .download:active{transform:scale(.98)}
     .qr{background:#f8fafc;border:1px dashed #16a34a;border-radius:14px;padding:17px;margin:20px 0}
     #qrcode{display:flex;justify-content:center;margin:12px auto}
+
+    .stats{display:flex;align-items:center;justify-content:center;gap:12px;background:#ecfdf5;border:1px solid #bbf7d0;border-radius:14px;padding:15px;margin:18px 0;color:#166534}
+    .stats strong{font-size:27px;display:block}.stats small{font-size:12px;color:#4b5563}
     .features{text-align:left;border-top:1px solid #eee;padding-top:18px;margin-top:18px}
     .features h3{color:#166534;margin:0 0 12px;font-size:17px}
     .item{margin:11px 0;font-size:14px;line-height:1.4}
@@ -35,6 +38,7 @@
     <span class="badge">Official Android App · Latest Release</span>
     <p class="intro">Jama Karo App download karein aur plastic recycling ke liye apna collection/pickup manage karein.</p>
     <a class="download" href="https://github.com/AfzalPatel2009/jama-karo-app/releases/latest">⬇️ Download Latest Jama Karo APK</a>
+    <section class="stats" aria-live="polite"><div>📥</div><div><strong id="downloadCount">Loading…</strong><small>Total APK downloads (GitHub Release stats)</small></div></section>
     <section class="qr">
       <strong style="color:#166534">📱 Website kholne ke liye QR scan karein</strong>
       <div id="qrcode"></div>
@@ -56,6 +60,14 @@
   <footer>Help / WhatsApp: <strong>+91 9511926356</strong><br>© 2026 Jama Karo Recycling</footer>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
+    fetch("https://api.github.com/repos/AfzalPatel2009/jama-karo-app-60606/releases")
+      .then(response => { if (!response.ok) throw new Error("Stats unavailable"); return response.json(); })
+      .then(releases => {
+        const total = releases.reduce((sum, release) =>
+          sum + (release.assets || []).reduce((assetSum, asset) => assetSum + (asset.download_count || 0), 0), 0);
+        document.getElementById("downloadCount").textContent = total.toLocaleString("en-IN");
+      })
+      .catch(() => { document.getElementById("downloadCount").textContent = "Unavailable"; });
     new QRCode(document.getElementById("qrcode"), {
       text: "https://afzalpatel2009.github.io/jama-karo-app/",
       width: 160, height: 160,

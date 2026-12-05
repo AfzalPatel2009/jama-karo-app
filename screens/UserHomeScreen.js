@@ -125,6 +125,7 @@ export default function UserHomeScreen({ user, rates, onLogout }) {
     const orderData = {
       customerName: user.name,
       customerPhone: user.phone,
+      ownerPhone: user.phone,
       plasticType,
       ratePerKg: currentRate,
       weight: numericWeight,

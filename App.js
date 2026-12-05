@@ -7,10 +7,12 @@ import UserHomeScreen from './screens/UserHomeScreen';
 import AgentScreen from './screens/AgentScreen';
 import AdminScreen from './screens/AdminScreen';
 
-const SESSION_KEY = 'jama_karo_login_session';\nconst LANGUAGE_KEY = 'jama_karo_language';
+const SESSION_KEY = 'jama_karo_login_session';
+const LANGUAGE_KEY = 'jama_karo_language';
 
 export default function App() {
-  const [user, setUser] = useState(null);\n  const [language, setLanguage] = useState('hi');
+  const [user, setUser] = useState(null);
+  const [language, setLanguage] = useState('hi');
   const [restoringSession, setRestoringSession] = useState(true);
   const [rates, setRates] = useState({
     'PET Bottles': 15,
@@ -22,7 +24,9 @@ export default function App() {
   useEffect(() => {
     const restoreSession = async () => {
       try {
-        const savedLanguage = await AsyncStorage.getItem(LANGUAGE_KEY);\n        if (savedLanguage && ['hi', 'mr', 'en'].includes(savedLanguage)) setLanguage(savedLanguage);\n        const savedSession = await AsyncStorage.getItem(SESSION_KEY);
+        const savedLanguage = await AsyncStorage.getItem(LANGUAGE_KEY);
+        if (savedLanguage && ['hi', 'mr', 'en'].includes(savedLanguage)) setLanguage(savedLanguage);
+        const savedSession = await AsyncStorage.getItem(SESSION_KEY);
         if (savedSession) {
           const savedUser = JSON.parse(savedSession);
           // Admin access is deliberately not restored automatically for security.

@@ -71,6 +71,43 @@ export const db = {
     }
   },
 
+  // Phone-based filtered read: customer can request only records tagged with their number.
+  // This is an app-side filter, not authentication; secure rules/backend auth are still required.
+  async getDocsByPhone(collectionName, phone) {
+    try {
+      const res = await fetch(`${BASE_URL}:runQuery`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          structuredQuery: {
+            from: [{ collectionId: collectionName }],
+            where: {
+              fieldFilter: {
+                field: { fieldPath: 'customerPhone' },
+                op: 'EQUAL',
+                value: { stringValue: String(phone).replace(/[^0-9]/g, '') }
+              }
+            }
+          }
+        })
+      });
+      if (!res.ok) return [];
+      const rows = await res.json();
+      return rows.filter(row => row.document).map(row => {
+        const doc = row.document;
+        const item = { id: doc.name.split('/').pop() };
+        for (const [key, val] of Object.entries(doc.fields || {})) {
+          item[key] = val.stringValue !== undefined
+            ? val.stringValue
+            : Number(val.doubleValue ?? val.integerValue ?? 0);
+        }
+        return item;
+      });
+    } catch (e) {
+      return [];
+    }
+  },
+
   async updateDoc(collectionName, docId, updateObj) {
     const fields = {};
     const maskParams = [];

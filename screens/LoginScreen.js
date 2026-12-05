@@ -2,7 +2,8 @@ import React, { useState, useRef } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { db } from '../firebaseConfig';
 
-export default function LoginScreen({ onLogin, language = 'hi', onLanguageChange }) {\n  const languageNames = { hi: 'हिंदी', mr: 'मराठी', en: 'English' };
+export default function LoginScreen({ onLogin, language = 'hi', onLanguageChange }) {
+  const languageNames = { hi: 'हिंदी', mr: 'मराठी', en: 'English' };
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [staffMode, setStaffMode] = useState(false);
@@ -79,7 +80,12 @@ export default function LoginScreen({ onLogin, language = 'hi', onLanguageChange
       style={styles.container}
     >
       <View style={styles.card}>
-        <Text style={styles.logo}>♻️ JAMA KARO</Text>\n        <View style={styles.languageRow}>{['hi', 'mr', 'en'].map((code) => (\n          <TouchableOpacity key={code} style={[styles.languageBtn, language === code && styles.languageActive]} onPress={() => onLanguageChange && onLanguageChange(code)}>\n            <Text style={[styles.languageText, language === code && styles.languageTextActive]}>{languageNames[code]}</Text>\n          </TouchableOpacity>\n        ))}</View>
+        <Text style={styles.logo}>♻️ JAMA KARO</Text>
+        <View style={styles.languageRow}>{['hi', 'mr', 'en'].map((code) => (
+          <TouchableOpacity key={code} style={[styles.languageBtn, language === code && styles.languageActive]} onPress={() => onLanguageChange && onLanguageChange(code)}>
+            <Text style={[styles.languageText, language === code && styles.languageTextActive]}>{languageNames[code]}</Text>
+          </TouchableOpacity>
+        ))}</View>
         <Text style={styles.subtitle}>
           {staffMode ? 'Partner & Admin Portal' : 'Ghar Baithe Plastic Bechein, Paisa Kamao!'}
         </Text>
@@ -163,7 +169,12 @@ const styles = StyleSheet.create({
   card: { backgroundColor: '#fff', padding: 22, borderRadius: 16, elevation: 3 },
   logo: { fontSize: 30, fontWeight: 'bold', color: '#15803d', textAlign: 'center' },
   subtitle: { fontSize: 14, color: '#4b5563', textAlign: 'center', marginTop: 4, marginBottom: 24 },
-  languageRow: { flexDirection: 'row', justifyContent: 'center', marginVertical: 14 },\n  languageBtn: { paddingVertical: 8, paddingHorizontal: 14, borderWidth: 1, borderColor: '#15803d', borderRadius: 20, marginHorizontal: 5 },\n  languageActive: { backgroundColor: '#15803d' },\n  languageText: { color: '#15803d', fontWeight: 'bold' },\n  languageTextActive: { color: '#fff' },\n  roleContainer: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 15 },
+  languageRow: { flexDirection: 'row', justifyContent: 'center', marginVertical: 14 },
+  languageBtn: { paddingVertical: 8, paddingHorizontal: 14, borderWidth: 1, borderColor: '#15803d', borderRadius: 20, marginHorizontal: 5 },
+  languageActive: { backgroundColor: '#15803d' },
+  languageText: { color: '#15803d', fontWeight: 'bold' },
+  languageTextActive: { color: '#fff' },
+  roleContainer: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 15 },
   roleBtn: { flex: 1, padding: 10, borderWidth: 1, borderColor: '#15803d', borderRadius: 8, marginHorizontal: 4, alignItems: 'center' },
   roleBtnActive: { backgroundColor: '#15803d' },
   roleText: { color: '#15803d', fontWeight: 'bold', fontSize: 13 },

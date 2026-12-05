@@ -147,15 +147,25 @@ export default function UserHomeScreen({ user, rates, onLogout }) {
     }
 
     const message =
-      `♻️ *NAYA PLASTIC PICKUP - JAMA KARO* ♻️\n\n` +
-      `👤 *Customer:* ${user.name}\n` +
-      `📞 *Mobile:* ${user.phone}\n` +
-      `🛍️ *Plastic Type:* ${plasticType} (₹${currentRate}/kg)\n` +
-      `⚖️ *Approx Weight:* ${numericWeight} kg\n` +
-      `💰 *Est. Amount:* ₹${liveEstimate}\n` +
-      `💳 *Payment:* ${paymentMode} ${paymentMode === 'UPI' ? `(${upiId.trim()})` : ''}\n` +
-      `🏠 *Address:* ${address.trim()}\n` +
-      `📍 *Live GPS Location:* ${gpsLink || 'GPS capture nahi hua'}\n` +
+      `♻️ *NAYA PLASTIC PICKUP - JAMA KARO* ♻️
+
+` +
+      `👤 *Customer:* ${user.name}
+` +
+      `📞 *Mobile:* ${user.phone}
+` +
+      `🛍️ *Plastic Type:* ${plasticType} (₹${currentRate}/kg)
+` +
+      `⚖️ *Approx Weight:* ${numericWeight} kg
+` +
+      `💰 *Est. Amount:* ₹${liveEstimate}
+` +
+      `💳 *Payment:* ${paymentMode} ${paymentMode === 'UPI' ? `(${upiId.trim()})` : ''}
+` +
+      `🏠 *Address:* ${address.trim()}
+` +
+      `📍 *Live GPS Location:* ${gpsLink || 'GPS capture nahi hua'}
+` +
       `📸 *Plastic Photo:* ${photoBase64 ? 'App mein upload ki hai (Main WhatsApp par bhi bhej raha hoon)' : 'Not attached'}`;
 
     const hadPhoto = !!photoBase64;

@@ -49,7 +49,8 @@ jobs:
       - name: Install Android platform and build tools
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
-        run: "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+        run: |
+          "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Install JavaScript dependencies
         run: npm ci
